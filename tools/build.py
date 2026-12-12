@@ -33,7 +33,7 @@ START = '/* ================= старт ================= */'
 # (Unbounded и Manrope остались только для рисования значка: tools/icon-fonts, tools/make-icons.cjs).
 ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']
 # материалы офлайн-версии: подробные пересказы, новые произведения, слова и связки, авторы, русский (ФИПИ-2026, тексты, задания)
-CONTENT = ['details-a.js', 'details-b.js', 'extra-works.js', 'words.js', 'authors.js', 'ru-extra.js', 'navigator.js', 'soc-extra.js', 'soc-ege.js', 'soc-konst.js', 'en-ege.js']
+CONTENT = ['details-a.js', 'details-b.js', 'extra-works.js', 'words.js', 'authors.js', 'ru-extra.js', 'navigator.js', 'soc-extra.js', 'soc-ege.js', 'soc-konst.js', 'en-ege.js', 'ru-dict.js']
 # название приложения (31.10.2026 она попросила «ЕГЭ на 100»: «на сотку»); в артефакте - «ЕГЭ на 70»
 APP_TITLE = 'ЕГЭ на 100'
 
@@ -289,7 +289,8 @@ def main():
                + (TOOLS / 'offline.js').read_text(encoding='utf-8').rstrip() + '\n\n'
                + (TOOLS / 'plan.js').read_text(encoding='utf-8').rstrip() + '\n\n'
                + (TOOLS / 'notify.js').read_text(encoding='utf-8').rstrip() + '\n\n'
-               + (TOOLS / 'packs.js').read_text(encoding='utf-8'))
+               + (TOOLS / 'packs.js').read_text(encoding='utf-8').rstrip() + '\n\n'
+               + (TOOLS / 'ruwords.js').read_text(encoding='utf-8'))
     js = patch(js, START, offline.rstrip() + '\n\n' + START, 'вставка tools/offline.js и tools/plan.js перед «старт»')
     css = css.rstrip() + '\n' + (TOOLS / 'offline.css').read_text(encoding='utf-8')
     # у системного шрифта 800 - это Heavy, слишком жирно для текста: везде, где в стиле 800, ставим 700 (Bold)

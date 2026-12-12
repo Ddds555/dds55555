@@ -26,7 +26,8 @@ const SOC_DAYS = { 2: 1, 4: 1, 6: 1 }; // Вт, Чт, Сб: третья пор�
 const PLAN_SPECIAL = { '2026-12-01': 'review', '2026-12-02': 'exam' };
 /* письменный шаг засчитан, когда сегодня в поле написано не меньше need слов и из них новых - не меньше gain */
 const PLAN_WRITE = { fpText: ['para', 50, 40], fText: ['full', 250, 200], esText: ['ess27', 150, 120] };
-const PORTION_WHEN = ['До уроков', 'На перемене', 'Вечером'];
+/* 12.12.2026 её вопрос: «мне что, надо 3 раза в приложение заходить?» - нет: порции - это просто по 5, можно все подряд за один раз */
+const PORTION_WHEN = ['Первые 5', 'Ещё 5', 'Ещё 5'];
 
 const planPhase = (k = today()) => PLAN_PHASES.find(p => k >= p.from && k <= p.to) || (k < PLAN_PHASES[0].from ? PLAN_PHASES[0] : PLAN_PHASES[PLAN_PHASES.length - 1]);
 const weekStart = k => addDays(k, -((D(k).getDay() + 6) % 7));
@@ -229,10 +230,11 @@ function planCardHTML(P) {
   const nx = P.steps.find(s => !s.done), n = P.n;
   const status = n >= NORM ? `Норма сделана${state.paid['norm:' + P.k] ? ': +100 ₽ уже в копилке' : ''}. Дальше - только если хочется.`
     : n >= MIN_N ? `День засчитан! Ещё ${NORM - n} - и норма: +100 ₽ в копилку.`
-    : n ? `Ещё ${MIN_N - n} - и день засчитан.` : 'Три порции по 5 заданий - когда удобно: до уроков, на перемене, вечером. Одна порция - и день засчитан.';
+    : n ? `Ещё ${MIN_N - n} - и день засчитан.` : `Норма - ${NORM} заданий, можно за один раз. Сделаешь ${MIN_N} - день уже засчитан, и напоминаний сегодня больше не будет.`;
   return `<section class="card plan"><div class="row sb"><h2 class="h2">План на сегодня</h2><span class="kicker num">${Math.min(n, NORM)} из ${NORM}</span></div>
     <div class="bar"><i style="width:${Math.min(1, n / NORM) * 100}%"></i></div>
     <div class="muted small">${status}</div>
+    ${n < NORM && nx && !P.special ? `<button class="btn primary block" data-a="planGo" data-s="all">${ic('play', 18)} ${n ? `Оставшиеся ${NORM - n} сразу` : `Все ${NORM} сразу`}</button>` : ''}
     ${P.special ? specialHTML(P.special) : ''}
     <div>${P.steps.map(s => portionHTML(P, s, s === nx)).join('')}</div>
     ${!nx ? `<div class="row" style="gap:8px"><button class="btn sm" data-a="planGo" data-s="more">${ic('play', 16)} Ещё ${PORTION}</button></div>` : ''}
@@ -247,12 +249,12 @@ function weekHTML() {
     return `<div class="wd ${cls} ${k === t ? 'today' : ''}"><i>${cls === 'full' ? ic('check', 16) : D(k).getDate()}</i><span>${nm}</span></div>`;
   });
   return `<section class="card"><div class="row sb"><h2 class="h2">Неделя</h2><span class="chip fire">${ic('flame', 16)} ${st ? `${st} ${plural(st, 'день', 'дня', 'дней')} подряд` : 'серия начнётся сегодня'}</span></div><div class="week">${cells.join('')}</div>
-    <p class="muted small" style="margin:0">День засчитан, если сделана хотя бы одна порция - ${MIN_N} заданий. ${st < bm ? `До бонуса +${ba} ₽ за серию - ещё ${bm - st} ${plural(bm - st, 'день', 'дня', 'дней')}.` : ''}</p></section>`;
+    <p class="muted small" style="margin:0">День засчитан, если за день решено хотя бы ${MIN_N} заданий - неважно, за один заход или за несколько. ${st < bm ? `До бонуса +${ba} ₽ за серию - ещё ${bm - st} ${plural(bm - st, 'день', 'дня', 'дней')}.` : ''}</p></section>`;
 }
 /* быстрые тренировки - отдельной карточкой внизу главной (её просьба: не прятать в «Ещё») */
 function quickHTML() {
   const un = errList().filter(e => !e.learned).length;
-  return `<section class="card"><h2 class="h2">Быстро, по 10</h2><div class="row"><button class="btn sm" data-a="orthoGo">Орфография</button><button class="btn sm" data-a="quick" data-k="stress">Ударения</button><button class="btn sm" data-a="startExcAll">Исключения</button><button class="btn sm" data-a="quick" data-k="mix">Вперемешку</button><button class="btn sm" data-a="quick" data-k="soc">Общество</button><button class="btn sm" data-a="quick" data-k="en">Английский</button></div>
+  return `<section class="card"><h2 class="h2">Быстро, по 10</h2><div class="row">${typeof DICT !== 'undefined' && DICT.length ? '<button class="btn sm" data-a="dictGo" data-t="all">Словарь ЕГЭ</button>' : ''}<button class="btn sm" data-a="orthoGo">Орфография</button><button class="btn sm" data-a="quick" data-k="stress">Ударения</button><button class="btn sm" data-a="startExcAll">Исключения</button><button class="btn sm" data-a="quick" data-k="mix">Вперемешку</button><button class="btn sm" data-a="quick" data-k="soc">Общество</button><button class="btn sm" data-a="quick" data-k="en">Английский</button></div>
     <div class="row" style="gap:8px">${un ? `<button class="btn sm ghost" data-a="tab" data-t="err">${ic('note', 16)} Красная тетрадь: ${un}</button>` : ''}<button class="btn sm ghost" data-a="openWeak">${ic('star', 16)} Подтянуть</button><button class="btn sm ghost" data-a="goV" data-v="fav">Избранное</button></div></section>`;
 }
 /* «С возвращением»: за последние 5 дней день засчитан меньше чем 2 раза, сегодня ещё меньше MIN_N заданий, «Не сейчас» не нажато */
@@ -328,7 +330,7 @@ vPlan = function () {
   const socRows = SOC_ORDER().map(x => { const m = mastery('soc:' + x.id), now = soc?.id === x.id, ok = m.total && m.seen >= m.total; return prow(`data-a="openTopic" data-id="${esc(x.id)}"`, ok ? ic('check', 20) : ic('scale', 20), ok ? 'done' : now ? '' : 'theory', esc(x.title), now ? 'сейчас' : ok ? 'пройдено' : 'дальше', `${m.seen}/${m.total}`); }).join('');
   const enRows = EN_LIST().map(x => { const m = mastery('en:' + x.id), ok = m.total && m.seen >= m.total; return prow(`data-a="openEn" data-id="${esc(x.id)}"`, ok ? ic('check', 20) : ic('globe', 20), ok ? 'done' : 'theory', esc(x.title), ok ? 'пройдено' : 'по желанию', `${m.seen}/${m.total}`); }).join('');
   return `<button class="back" data-a="back">${ic('left', 18)} Назад</button>
-  <header class="stack" style="gap:6px"><div class="kicker">Цель - 100, минимум 80+</div><h1 class="h1">План до ЕГЭ</h1><p class="muted" style="margin:0">Каждый день - норма ${NORM} заданий тремя порциями по ${PORTION}: до уроков, на перемене, вечером - когда удобно. Одна порция - и день засчитан. Русский - главный, во вторник, четверг и субботу третья порция - обществознание. В выходные - сочинение недели, по желанию.</p></header>
+  <header class="stack" style="gap:6px"><div class="kicker">Цель - 100, минимум 80+</div><h1 class="h1">План до ЕГЭ</h1><p class="muted" style="margin:0">Каждый день - норма ${NORM} заданий: можно за один раз, можно по ${PORTION}, когда удобно. ${MIN_N} заданий за день - и день засчитан. Русский - главный, во вторник, четверг и субботу третья порция - обществознание. В выходные - сочинение недели, по желанию.</p></header>
   <section class="card" style="border-left:5px solid var(--rose)"><div class="kicker">Сейчас · ${esc(cur.when)}</div><h2 class="h2">${esc(cur.name)}</h2><p style="margin:0">${esc(cur.focus)}</p></section>
   <section class="card"><div class="row sb"><h2 class="h2">Русский по заданиям</h2><span class="kicker">${ruDone} из ${RU_PATH.length}</span></div>
     <p class="muted small" style="margin:0">Идём по порядку: задание - сначала теория, потом тренировка и настоящие задания ЕГЭ этого номера (из банка ФИПИ и сборников 2027, не меньше ${RU_REAL_MIN}), ошибки повторяются сами. ${nRu ? `Сейчас - задание ${nRu}, «${esc(ruTask(nRu).title)}».` : 'Все задания пройдены!'} Хочешь другое - открой его и нажми «Прочитала - закрепить».</p>
@@ -450,6 +452,7 @@ Object.assign(A, {
     const m = /^p([012])$/.exec(id || '');
     if (m) startPortion(portionSubj(today(), +m[1]));
     else if (id === 'more') startPortion('ru'); // норма сделана, хочется ещё - русский
+    else if (id === 'all') { const I = portionInfo('ru'), left = Math.max(PORTION, NORM - (day().n || 0)); if (I.pool.length) startPool(`Русский: ${left} ${plural(left, 'задание', 'задания', 'заданий')} подряд`, I.pool, left, I.key ? { key: I.key } : {}); else toast('Здесь пока нечего решать'); }
     else if (id === 'fin') { const tp = essTopic(today(), day()); if (tp) A.finWrite({ dataset: { id: tp.id } }); else { finRemember('write'); go({ v: 'final', sub: 'write', part: 'full' }); } }
     else if (id === 'ess27') A.continue({ dataset: { p: '2' } });
     else if (id === 'mock') startMock();

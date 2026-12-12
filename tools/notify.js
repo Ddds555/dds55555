@@ -12,7 +12,7 @@
       с её цифрами. Нажатие на напоминание открывает приложение сразу на 5 заданиях (?go=next). */
 const VAPID_PUBLIC = 'BFty7rLDRethAuk0nC69XcqdvkxLsA7j-4zUylAFYpQIaoxz7-iLyPer2Vv2jvQHEKA7PCkIGlmd0kPze6uZlec';
 const NOTIFY_PREFIX = 'EGE1.';
-const NOTIFY_TIMES = 'в будни в 7:47 - до уроков, каждый день в 12:41 - на перемене, в 19:03 - вечером и в 20:47 - если день ещё не засчитан';
+const NOTIFY_TIMES = 'только если ты сегодня ещё не решила 5 заданий: в будни около 7:50, днём около 12:40 и вечером около 19:00 и 20:50; ночью - никогда';
 const notifySupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const b64uEnc = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64uU8 = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -36,7 +36,7 @@ function notifySend() {
 function notifyPing(kind) {
   if (!state.notify?.sub) return;
   if (kind !== 'open') state.notify.lastAns = Date.now();
-  clearTimeout(notifyT); notifyT = setTimeout(notifySend, kind === 'open' ? 1500 : 20000);
+  clearTimeout(notifyT); notifyT = setTimeout(notifySend, kind === 'open' ? 1500 : 5000); // 5 с: на iPhone закрытое приложение может не успеть отправить сводку
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') notifyPing('open');

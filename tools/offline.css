@@ -157,3 +157,10 @@ span.pchk{cursor:default}
 .ser.on em{color:var(--good)}
 /* выделенные слова в текстах заданий ЕГЭ (packs.js) */
 .txtbody b.hl{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* словарь ЕГЭ (ruwords.js) */
+.dlist{display:flex;flex-direction:column;gap:2px}
+.drow{display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:var(--card2,rgba(0,0,0,.03))}
+.drow.ok{background:var(--good-soft)}
+.drow.bad{background:var(--bad-soft,#fde8ea)}
+.drow .dw{font-size:18px}
+.drow b.dl{color:var(--rose);font-weight:900;text-decoration:underline;text-underline-offset:3px}

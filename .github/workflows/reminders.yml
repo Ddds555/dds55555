@@ -49,5 +49,6 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           PUSH_CODE: ${{ secrets.PUSH_CODE }}
           MODE: ${{ github.event.inputs.mode || 'auto' }}
+          SCHED: ${{ github.event.schedule }}
           DRY: ${{ github.event.inputs.dry || '0' }}
         run: node remind.mjs

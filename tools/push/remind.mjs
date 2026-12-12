@@ -36,7 +36,20 @@ async function lastSummary(topic) {
 const now = Date.now(), msk = new Date(now + 3 * 3600e3);
 const today = msk.toISOString().slice(0, 10), yesterday = new Date(now + 3 * 3600e3 - 864e5).toISOString().slice(0, 10);
 const hm = msk.getUTCHours() * 60 + msk.getUTCMinutes(), wd = msk.getUTCDay(), weekend = wd === 0 || wd === 6;
-const slot = MODE !== 'auto' ? MODE : hm < 10 * 60 ? 'morning' : hm < 15 * 60 + 30 ? 'day' : hm < 20 * 60 + 15 ? 'evening' : 'late';
+/* 12.12.2026 её жалоба: «сделала много, а ты всё равно напоминаешь, и день не засчитан». Причина: GitHub запускает расписание
+   с опозданием на часы - вечерний запуск 20:47 приходил в 2-3 ночи, считал это «утром» нового дня (решено 0) и слал
+   «Доброе утро, 5 заданий - и день засчитан». Теперь время напоминания берём из расписания, а не из часов запуска;
+   опоздал больше чем на 1,5 часа или перевалил за полночь - молчим; ночью (22:30-7:00) не пишем никогда. */
+const SCHED = (process.env.SCHED || '').trim();
+const CRON_SLOT = { '47 4 * * 1-5': ['morning', 7 * 60 + 47], '41 9 * * *': ['day', 12 * 60 + 41], '3 16 * * *': ['evening', 19 * 60 + 3], '47 17 * * *': ['late', 20 * 60 + 47] };
+let slot;
+if (MODE !== 'auto') slot = MODE;
+else if (CRON_SLOT[SCHED]) {
+  const [s, at] = CRON_SLOT[SCHED], late = hm - at;
+  if (late < -15 || late > 90) { console.log(`Не напоминаю: GitHub запустил «${s}» с опозданием (мск ${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')})`); process.exit(0); }
+  slot = s;
+} else slot = hm < 10 * 60 ? 'morning' : hm < 15 * 60 + 30 ? 'day' : hm < 20 * 60 + 15 ? 'evening' : 'late';
+if (MODE === 'auto' && (hm >= 22 * 60 + 30 || hm < 7 * 60)) { console.log('Не напоминаю: ночь'); process.exit(0); }
 const doy = Math.floor((Date.UTC(msk.getUTCFullYear(), msk.getUTCMonth(), msk.getUTCDate()) - Date.UTC(msk.getUTCFullYear(), 0, 0)) / 864e5);
 
 const code = decode(process.env.PUSH_CODE);
@@ -52,38 +65,38 @@ const essDue = weekend && ed > 0 && !(T && T.ew);
 console.log(`слот ${slot}, мск ${String(msk.getUTCHours()).padStart(2, '0')}:${String(msk.getUTCMinutes()).padStart(2, '0')}, сводка ${S ? S.d : 'нет'}, сегодня решено ${n}, с последнего ответа ${sinceAns < 1e8 ? Math.round(sinceAns) + ' мин' : 'давно'}`);
 
 const pick = arr => { const L = arr.filter(Boolean); return L[(doy + ['morning', 'day', 'evening', 'late'].indexOf(slot) + 4) % L.length]; };
+/* её правило (12.12.2026): «напоминай, если я не зашла». Сделала сегодня 5+ - день засчитан, до завтра тишина.
+   Утром не трогаем, если вчера норма сделана; начала, но не добила 5 - одно мягкое напоминание вечером (19:03 или 20:47). */
+const yN = S && S.d === yesterday ? S.n || 0 : 0;
 let body = null, why = '';
-if (slot === 'test') body = 'Напоминания работают! Пишу утром, на перемене и вечером - и только если ты ещё не занималась.';
+if (slot === 'test') body = 'Напоминания работают! Пишу только если ты сегодня ещё не занималась.';
+else if (n >= MIN_N) why = 'день уже засчитан';
+else if (sinceAns < 60) why = 'занималась меньше часа назад';
+else if (n > 0 && slot !== 'evening' && slot !== 'late') why = 'сегодня уже заходила';
 else if (slot === 'morning') {
   if (weekend) why = 'выходной - утром не будим';
-  else if (n >= MIN_N) why = 'день уже засчитан';
-  else body = n ? `Уже ${n} из ${MIN_N} - добей порцию до уроков, и день засчитан.` : pick([
+  else if (yN >= NORM) why = 'вчера норма сделана - утром не трогаем';
+  else body = pick([
     st ? `Серия ${days(st)} - не урони. 5 заданий до уроков, минуты три.` : null,
-    'Доброе утро! 5 заданий по русскому до уроков - и день засчитан.',
+    'Доброе утро! 5 заданий по русскому - минуты три, и на сегодня можно не думать.',
     due ? `${due} ${P(due, 'ошибка ждёт', 'ошибки ждут', 'ошибок ждут')} повтора. 5 минут - и они ближе к выученным.` : null,
-    ed > 0 && ed <= 21 ? `До итогового ${days(ed)}. 5 заданий утром - и день уже не пустой.` : null,
   ]);
 } else if (slot === 'day') {
   if (essDue) body = `Сочинение недели: до итогового ${days(ed)}. Тема уже ждёт в приложении - можно на бумаге.`;
-  else if (sinceAns < 90) why = 'занималась меньше 1,5 часа назад';
-  else if (n >= 10) why = 'сегодня уже 10+ заданий';
-  else body = n ? `Уже ${n} из ${NORM}. Ещё 5 на перемене?` : pick([
+  else body = pick([
     'Перемена? 5 заданий, пока ждёшь звонка.',
-    c != null && g != null ? `В копилке ${c} ₽ - «${gt}» уже на ${g}%. Порция на перемене - ещё ближе.` : null,
-    st ? `Серия ${days(st)} ждёт сегодняшние 5 заданий.` : 'Пять заданий - и день засчитан. Можно прямо сейчас.',
+    c != null && g != null ? `В копилке ${c} ₽ - «${gt}» уже на ${g}%. 5 заданий - и ещё ближе.` : null,
+    st ? `Серия ${days(st)} ждёт сегодняшние 5 заданий.` : '5 заданий за раз - и на сегодня всё. Можно прямо сейчас.',
   ]);
 } else if (slot === 'evening') {
-  if (n >= NORM) why = 'норма сделана';
-  else if (sinceAns < 60) why = 'занималась меньше часа назад';
-  else body = n >= MIN_N ? `${n} из ${NORM}. Ещё ${NORM - n} - и +100 ₽ в копилку.` : n ? `Ещё ${MIN_N - n} - и день засчитан${st ? `, серия ${days(st)} не сгорит` : ''}.` : pick([
+  body = n ? `Ещё ${MIN_N - n} - и день засчитан${st ? `, серия ${days(st)} не сгорит` : ''}.` : pick([
     `Сегодня пока 0. 5 заданий - и день засчитан${st ? `, серия ${days(st)} не сгорит` : ''}.`,
-    c != null && g != null ? `Копилка: ${c} ₽, «${gt}» на ${g}%. Вечерняя порция - и ещё ближе.` : null,
+    c != null && g != null ? `Копилка: ${c} ₽, «${gt}» на ${g}%. 5 заданий вечером - и ещё ближе.` : null,
     'Пять заданий перед сном - минуты три. День будет засчитан.',
   ]);
 } else if (slot === 'late') {
-  if (n >= MIN_N) why = 'день уже засчитан';
-  else if (sinceAns < 60) why = 'занималась меньше часа назад';
-  else body = st ? `Последний шанс сохранить серию ${days(st)}: 5 заданий, минуты три.` : 'Ещё не поздно: 5 заданий - и день засчитан. Завтра будет легче.';
+  if (n > 0) why = 'сегодня уже заходила - вечером уже напомнила';
+  else body = st ? `Серия ${days(st)}: 5 заданий, минуты три - и она не сгорит.` : 'Ещё не поздно: 5 заданий - и день засчитан.';
 }
 if (!body) { console.log('Не напоминаю:', why || 'нечего сказать'); process.exit(0); }
 const msg = { title: 'ЕГЭ на 100', body, url: './?go=next', tag: 'ege100-' + slot };
