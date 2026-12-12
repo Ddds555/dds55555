@@ -50,7 +50,7 @@ async function cloudPacks(manual) {
       if (have) upd++; else { packApply(o); got += o.items.length; } // обновлённый пакет заменит старый при следующем запуске
     }
     cloudSt.need = need;
-    if (got) toast(`Новые задания ЕГЭ: ${got} - на вкладке «Русский»`);
+    if (got) toast(`Новые задания ЕГЭ: ${got} - уже разложены по номерам заданий`);
     else if (upd) toast('Задания ЕГЭ обновлены - откроются при следующем запуске');
     else if (manual && need.length) toast('Код не подошёл - проверь цифры');
   } catch { if (manual) toast('Не получилось загрузить - нужен интернет'); }

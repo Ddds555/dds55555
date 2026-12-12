@@ -5,21 +5,21 @@
    "id": "ru-d36",
    "title": "ЕГЭ 2027: 36 типовых вариантов",
    "n": 936,
-   "ver": 6,
-   "file": "ru-d36-6.bin",
-   "iv": "kVt5AH4HcI1ELArH",
+   "ver": 7,
+   "file": "ru-d36-7.bin",
+   "iv": "bN1AXnInZDg4ATAU",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "4tuQc1J/I5TVn4LLaAozSw==",
-     "iv": "wyjGbtWZTv4Edmkz",
-     "key": "Uu8TED3G3P9osQvs3VP47LTV9vsmMNG/nOAUicr3mAK8UMa17uRV4FBC9eyTNFe1"
+     "salt": "EqS0RUNFjA/GN/6pyDoPTQ==",
+     "iv": "E1suiOZozRdTo2OV",
+     "key": "z6H8Tg+TOrximWKucPJdgKs5ipqqzX9skcCJSAoXrkhIRGny49rZoXEGlID6epSX"
     },
     {
      "kind": "code",
-     "salt": "gFpSUFxIi84kImYIUWvm7w==",
-     "iv": "R7bkTqQGv6MFG+d4",
-     "key": "kWLiWEGr5S4WVqnWvOSsKSB/vOOC2k7PHofgDh7pc+onxJM2FrvzwvYECpfSBIQL"
+     "salt": "MOHLn3dhJhHukuxoOQxd9Q==",
+     "iv": "410VqVVT6hPZFs3Z",
+     "key": "aoXS4gEnDQCMeQLudiHHG/BdaCrE8Afj0d1p1Xx+TCu4l8SVpgTIcypO27LdPXnw"
     }
    ]
   },
@@ -29,19 +29,19 @@
    "n": 1923,
    "ver": 4,
    "file": "ru-fipi-4.bin",
-   "iv": "D1re/2dDSci7ivdN",
+   "iv": "Hi+tLpwN977ahUgl",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "B4fQzqLjpzgKGWNkQNpeKw==",
-     "iv": "SIMz6fmVl1AneAYo",
-     "key": "DT+o870ZPxmSqqpzOQnE/VqCOMiT4Lh3cvzMMvVXwGrOBbBSjtwHC0Ox+Ki0w884"
+     "salt": "Cn/SwR6PQpdg/Ze9G8LoRg==",
+     "iv": "y6UAbDu/xjfQpbj+",
+     "key": "CVHObECH8Y++p7ceD2R9lWwI7dmzQXKW2FOAAgrpDXGy6Yfz1lNTmXQEOUuIOG2v"
     },
     {
      "kind": "code",
-     "salt": "wMpqQNdUhkRx8lGMU3QXbg==",
-     "iv": "NhrUciz0Zg89Wnxb",
-     "key": "XrzC2KyucwXTi2H5tnYQEqxV2Anb/wLr7UJToYzCpdziCMyEKj4y4baFQ0XTWWuk"
+     "salt": "5rpV9jL4XpphYXJRai0raw==",
+     "iv": "zyWvkCtF8D2Tn2pt",
+     "key": "D040U/FuBIAAbedYImq65Mn+rNCwEr7un/PgUB+zz9SmtNf2EwEZoRsVhvtwTiVi"
     }
    ]
   },
@@ -49,21 +49,43 @@
    "id": "ru-sen",
    "title": "Сенина: ЕГЭ 2027",
    "n": 650,
-   "ver": 3,
-   "file": "ru-sen-3.bin",
-   "iv": "YkWJK8l5eeoQbk2F",
+   "ver": 4,
+   "file": "ru-sen-4.bin",
+   "iv": "pNeehoCrcbYq71Ev",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "KReotFOMgpofD+kY4cN1+Q==",
-     "iv": "CLXSblAtz9OdExhr",
-     "key": "x0ecl0JWF1Q0s/88sDltjO2simT+kt0aZSeit1H2toRNH3pit7ysmtp7CcEvQM7K"
+     "salt": "KLi59N40Risl/M+3o8fUfQ==",
+     "iv": "g4bnUQH8+LPvIVdw",
+     "key": "AYcQy3aJn6cQDwyDhEgvp1drEiFyqDbtICMLaeKa0MGssBXvGB19qWa/wGzkTX7J"
     },
     {
      "kind": "code",
-     "salt": "pb9+G4kVeFtxfKFEa7E2Gw==",
-     "iv": "BvPjnA83IYD8+Yob",
-     "key": "InIJ20PjecjW1cxHURGn+08HjSgeqQ4U25OhiPkYe416flxyu8eSwizDNMsD9zwA"
+     "salt": "KKn73KedE2nIStmhy+FZKQ==",
+     "iv": "CYQla5tGvacqJ5CD",
+     "key": "aQIrnPoIGyMbsVS2jFokOD+BFYFNKZTQllvM4UZuLs2Hv4pQgNruGpTN08zYiG7K"
+    }
+   ]
+  },
+  {
+   "id": "soc-soc27",
+   "title": "Обществознание: ЕГЭ 2027, 30 вариантов",
+   "n": 175,
+   "ver": 1,
+   "file": "soc-soc27-1.bin",
+   "iv": "X7zNtgjPkXTVDi8u",
+   "wraps": [
+    {
+     "kind": "topic",
+     "salt": "pyy9aPG4nmLh+RDKYgDPXA==",
+     "iv": "sfQTjeakNF9Mh+D+",
+     "key": "0vLBj3VZelclbAklsMgjny/Lq8kQRophVYohOhNp693DpAXR7j7P3P8kqHd86CBi"
+    },
+    {
+     "kind": "code",
+     "salt": "hRRQkC2KuWLOc8th5amokg==",
+     "iv": "5OL25lZl3GRFwyFV",
+     "key": "wmqZRN3+oerQL5WtXJctoHHWQwhZr8/86I/aNvGOr66X6D7oPg4l42JP3MNrbSmi"
     }
    ]
   }
