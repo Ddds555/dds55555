@@ -1,6 +1,6 @@
 /* Service worker «ЕГЭ на 100»: хранит приложение на устройстве, чтобы оно открывалось без интернета.
    Собирается из tools/sw.template.js (tools/build.py подставляет версию и список файлов). */
-const VERSION = "f87d3a6599";
+const VERSION = "41b768aa1f";
 const CACHE = 'ege70-' + VERSION;
 const ASSETS = [
  "./",
