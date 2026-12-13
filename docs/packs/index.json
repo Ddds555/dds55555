@@ -7,19 +7,19 @@
    "n": 936,
    "ver": 7,
    "file": "ru-d36-7.bin",
-   "iv": "OVJwtwWXWrzQmi/w",
+   "iv": "M/zRVafI8Bl1C5Sx",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "V2JPDvtOK3mh8J8tdt4fvg==",
-     "iv": "KBfX7JKld4nqqT7M",
-     "key": "bTzc8mRRxYuGcshHA/YLGo3/rOUPkRakUn5j8KS2EdiuiFWc+I0O4PV465Yt/1M1"
+     "salt": "SsqwCNuFksSfc+MJcvL7YA==",
+     "iv": "XuXGyKytS9xrHoRv",
+     "key": "jq9SbXqEW3mEzRgRD0qrLXtSE3bSMEBO0AOhexe6MDEqQBLMvMO3s4XZSBRcZQ/f"
     },
     {
      "kind": "code",
-     "salt": "M2yhfDXvp8dfUv1+ZQTSVA==",
-     "iv": "Wj56inL40jR9M/3b",
-     "key": "z5e+nqtfQLt3/eBW+5L51AQV7HX1H36D6TV6j7zxnZgQ+T439fgWfAUxdKd8e9gx"
+     "salt": "otYuqe+C66q20Jl2WTjNxQ==",
+     "iv": "bQZ5FyRpO5MBDKsF",
+     "key": "YWRakUtyyIPzmARkzgiWYS84PyaJly69j2BOSpI9OeNVekEED4uopzcdf6PEd2mU"
     }
    ]
   },
@@ -29,19 +29,19 @@
    "n": 1923,
    "ver": 4,
    "file": "ru-fipi-4.bin",
-   "iv": "+Ns0+QhmlZVxnp1g",
+   "iv": "Bw++NzhZJurK4bd7",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "njjAW0ktMazwuKamh6LxPw==",
-     "iv": "2kJFzTCR4jEsNZ+D",
-     "key": "Eqd+17+87CpQ4adhZ/5cIG0zoP9LEItsYB60X9AFrE4+93r4ELB1K4Gu44/O3Upt"
+     "salt": "LtyN3ssrfiPD583/E1pb/w==",
+     "iv": "6PIpls8lb8q6QRl+",
+     "key": "q41xAY9mox0xmIKtPL++ndj1JWoxI59MFbRCDugctnhzM2uEv1/4wq6nbWWwbMyn"
     },
     {
      "kind": "code",
-     "salt": "ssv6nYrgKMN7/xPk4in+eA==",
-     "iv": "S14znm0Wyit3WED3",
-     "key": "BgPVYZKcjA3/RlJPEpOnuwWRJleMJp5wLfoRSU/A3Ws4XHGfBEKVXsoZegw8slkx"
+     "salt": "qHq49DxIINj2JP5b0II3Hg==",
+     "iv": "CHsMX7pVQ/F62JNr",
+     "key": "WNOhUK4TZ9VDFzuvtffSs8Lc+E4Rr0ircboDC4vT3uSsph2/XayOyf0d6r1Yio1J"
     }
    ]
   },
@@ -51,41 +51,41 @@
    "n": 650,
    "ver": 4,
    "file": "ru-sen-4.bin",
-   "iv": "dy/KGzyTHQRZsaQg",
+   "iv": "Mw5epA55LHBLbYjc",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "mMP9jvP+f9g6QDjt0kR9HA==",
-     "iv": "Edmj9U26WqCBlJGL",
-     "key": "AOvRDOX+0bp3JduHjpHLIHxHbHhX49YSLZEhrJdFDBszJVX7Z3sI7ZrkoevtYZti"
+     "salt": "pxICbVClDOdzygD+7YHMrQ==",
+     "iv": "LYu2JYI/DaPVLNtN",
+     "key": "TizT1mK/GaLQtoKh+w0u/koAy8boOpAeeu+bIMuEzZ6Lhx1+sTTuSahRUBvwvjIE"
     },
     {
      "kind": "code",
-     "salt": "2qIydOakFGrgjcuAuD46ZA==",
-     "iv": "xMfd/48GtUu6OmX4",
-     "key": "TH349fhvGv2GLhG2BQME4lShqrRCeW+1UB41EGrTb6qzkdTVUUJbHTrIamUZWYsV"
+     "salt": "hSsyIB7a/audFkcqQtzz0g==",
+     "iv": "0cXf7GdWP0WoG+AK",
+     "key": "5iyJyzVYnATGSAld5fAQR+UKg/A2jB9S9J4KnH8tfQtvoLmCef2onO9G3CU/5nhe"
     }
    ]
   },
   {
    "id": "soc-soc27",
    "title": "Обществознание: ЕГЭ 2027, 30 вариантов",
-   "n": 200,
-   "ver": 2,
-   "file": "soc-soc27-2.bin",
-   "iv": "ayHKqUMSXu3LTSnF",
+   "n": 300,
+   "ver": 3,
+   "file": "soc-soc27-3.bin",
+   "iv": "w9D9KnVKlZzOk5vu",
    "wraps": [
     {
      "kind": "topic",
-     "salt": "okRiHJ7ZMR2rG7MQMwF2GQ==",
-     "iv": "j3tPrhrKTdO5BEyn",
-     "key": "2GOoZwwzq5O+bkMl3hhBQ06l3B8GrjukkPCZZV9EC8gGYXFz3Ej8ZKgxyV3qmefk"
+     "salt": "avX2/6ko3DcTMVzjWOp9cg==",
+     "iv": "MUv4ZmcGJOkcpkp7",
+     "key": "Zef6VZZSGvBan35Q8gpLm0mKwq3DXG8pktsABJpaLfMXCVritvYIw/xFISDM0waP"
     },
     {
      "kind": "code",
-     "salt": "x3RPnI/OqKGodLkgetOArQ==",
-     "iv": "mrmsgdeNspCRgPSX",
-     "key": "ZQ1WxgNLmm0+aIUKTueESdww3FIkRSQ+cmF4HGGS5nlpN8YWhABmvZlG4YPpBVSw"
+     "salt": "eaWg6jrTWxhRDqCRg8SaoA==",
+     "iv": "GHnUmhpdiGOVC33Z",
+     "key": "RUjxUB7YyVPNzsp/Y/v7DdQl8/3lnIYHE8g+47FyKu5jO2TZ9uBU3I37qXpK4g5l"
     }
    ]
   }
