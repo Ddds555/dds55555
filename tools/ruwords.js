@@ -128,3 +128,5 @@ function forecastHTML() {
 { const vR = vRu; vRu = function () { return packInject(vR(), forecastHTML()); }; }
 /* «Ещё» из списка заданий на «Русском» (кнопки 9: N ...) открывают сразу вкладку «Словарь» */
 { const ot = A.openTask; A.openTask = b => { if (b?.dataset?.s === 'dict') { ui.dictF = 'all'; go({ v: 'task', n: +b.dataset.n, sub: 'dict' }); } else ot(b); }; }
+/* задания, убранные по ответу ChatGPT «в задании ошибка», прячем ещё раз - когда загружены словарь и сборники */
+packsReady.finally(() => setTimeout(() => { try { gptHideSync(); } catch {} }, 0));

@@ -485,8 +485,10 @@ vData = function () {
 const correctText0 = correctText;
 correctText = function (it) {
   if (it && it.type === 'open') return ses && ses.phase === 'fb' && ses.ids && ses.ids[ses.i] === it.id ? 'образец ответа - выше' : String(it.a || '');
-  if (it && it.pk && it.type === 'multi') return (it.a.length ? 'ответ ' + it.a.map(i => i + 1).join('') : 'ни одного')
-    + (it.altA?.length ? ` (засчитывается и ${it.altA.map(x => x.map(i => i + 1).join('')).join(' или ')})` : '');
+  if (it && it.pk && it.type === 'multi') { // короткие варианты (номера предложений в 26, цифры в 15 и 16-20) - это и есть ответ, а не порядковый номер кнопки
+    const num = a => { const n = a.map(i => isLong(it) ? String(i + 1) : String(it.o[i])); return n.join(n.some(x => x.length > 1) ? ', ' : ''); };
+    return (it.a.length ? 'ответ ' + num(it.a) : 'ни одного') + (it.altA?.length ? ` (засчитывается и ${it.altA.map(num).join(' или ')})` : '');
+  }
   if (it && it.pk && it.type === 'match') return 'ответ ' + it.a.map(r => r + 1).join('') + ' (' + it.a.map((r, i) => `${LET[i]}-${r + 1}${it.alt?.[i]?.length ? ` или ${it.alt[i].map(j => j + 1).join(', ')}` : ''}`).join(', ') + ')';
   if (it && it.type === 'match' && it.alt) return it.a.map((r, i) => `${LET[i]}-${r + 1}${it.alt[i]?.length ? ` (или ${it.alt[i].map(j => j + 1).join(', ')})` : ''}`).join(', ');
   return correctText0(it);
@@ -573,6 +575,12 @@ Object.assign(A, {
   },
   next: b => { if (sesLive() && ses.phase === 'fb') openKeep(ses.ids[ses.i], ''); return nextA0(b); },
 });
+const checkMulti0 = A.checkMulti;
+A.checkMulti = b => { // случайное «Проверить» без выбора - не ошибка
+  const it = sesLive() ? getItem(ses.ids[ses.i]) : null;
+  if (it && !(ses.sel || []).length && it.a.length && (it.pk || isLong(it))) { toast('Сначала выбери ответ'); return; }
+  return checkMulti0(b);
+};
 const againA0 = A.again, sesRestartPack0 = sesRestart;
 A.again = b => ses && ses.vn && PACKS[ses.pack] ? A.packVar({ dataset: { id: ses.pack, n: ses.vn } }) : againA0(b);
 sesRestart = function (x) { if (x && x.vn && PACKS[x.pack]) { ses = null; state.ses = null; A.packVar({ dataset: { id: x.pack, n: x.vn } }); } else sesRestartPack0(x); };

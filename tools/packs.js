@@ -93,7 +93,7 @@ examHTML = function (t) {
   return `<section class="card">
     <div class="row sb"><span class="kicker">Настоящие задания ЕГЭ · ${t.pts} ${plural(t.pts, 'балл', 'балла', 'баллов')}</span><span class="num muted small">${Math.round(pct * 100)}%</span></div>
     <div class="big">${ok}<span>/${real.length}</span></div><div class="bar violet"><i style="width:${pct * 100}%"></i></div>
-    <p class="muted small" style="margin:0">Откуда: ${ruRealSrc(real)}. ${seen ? `Решено ${seen} из ${real.length}.` : 'Ещё не решала.'}${t.pts === 2 ? ' Все 5 верно - 2 балла, 3-4 верно - 1 балл.' : ''} Ответ и разбор - сразу после задания, ошибки уходят в красную тетрадь.</p>
+    <p class="muted small" style="margin:0">Откуда: ${ruRealSrc(real)}. ${seen ? `Решено ${seen} из ${real.length}.` : 'Ещё не решала.'}${t.pts === 2 ? ' Все 5 верно - 2 балла, 4 верно - 1 балл.' : ''} Ответ и разбор - сразу после задания, ошибки уходят в красную тетрадь.</p>
     <button class="btn primary block" data-a="startReal" data-n="${t.n}">${ic('play', 18)} ${n10} ${plural(n10, 'задание', 'задания', 'заданий')} ЕГЭ</button>
     ${restBtnHTML(key)}
     ${made > 0 ? `<p class="muted small" style="margin:0">В «Все оставшиеся» входят ещё ${made} ${plural(made, 'задание', 'задания', 'заданий')} по образцу ЕГЭ, которые составила программа.</p>` : ''}
