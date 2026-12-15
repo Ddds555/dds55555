@@ -292,6 +292,13 @@ def main():
                + (TOOLS / 'packs.js').read_text(encoding='utf-8').rstrip() + '\n\n'
                + (TOOLS / 'ruwords.js').read_text(encoding='utf-8'))
     js = patch(js, START, offline.rstrip() + '\n\n' + START, 'вставка tools/offline.js и tools/plan.js перед «старт»')
+    # повтор имени на верхнем уровне - это пустой экран на телефоне: скрипт не запускается целиком (чуть не вышло 15.12.2026)
+    names = []
+    for line in re.findall(r'^(?:const|let|class) (.+)$', js, re.M):
+        names += re.findall(r'^([A-Za-z_$][\w$]*)', line) + re.findall(r', ([A-Za-z_$][\w$]*0) = ', line.split('=>')[0])
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        fail('имя объявлено дважды: ' + ', '.join(sorted(dup)))
     css = css.rstrip() + '\n' + (TOOLS / 'offline.css').read_text(encoding='utf-8')
     # у системного шрифта 800 - это Heavy, слишком жирно для текста: везде, где в стиле 800, ставим 700 (Bold)
     css = re.sub(r'\b(font-weight:\s*|font:\s*)800\b', r'\g<1>700', css)

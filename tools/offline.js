@@ -447,7 +447,7 @@ importText = async function (text) {
 /* карточка пакета на экране предмета (русский - на «Русском», обществознание - на «Обществе») */
 function packCards(sj) {
   return Object.values(PACKS).filter(p => p.subj === sj).map(p => `<section class="card" style="border-left:5px solid var(--rose)"><div class="row sb"><h2 class="h2">${esc(p.title)}</h2><span class="kicker">${p.n} ${plural(p.n, 'задание', 'задания', 'заданий')}</span></div>
-    <p class="muted small" style="margin:0">${p.vars.length ? `${p.vars.length} ${plural(p.vars.length, 'вариант', 'варианта', 'вариантов')}, з` : 'З'}адания ${packTaskList(p.tasks)} с ответами${sj === 'soc' && p.tasks.some(t => t > 16) ? ', часть 2 - с образцом ответа ФИПИ' : ' и разбором'}. ${p.vars.length ? 'Решай по номерам заданий, как на ЕГЭ, или вариант целиком.' : 'Решай по номерам заданий.'}</p>
+    <p class="muted small" style="margin:0">${p.vars.length ? `${p.vars.length} ${plural(p.vars.length, 'вариант', 'варианта', 'вариантов')}, з` : 'З'}адания ${packTaskList(p.tasks)} с ответами${sj === 'soc' && p.tasks.some(t => t > 16) ? ', часть 2 - с ответом, чтобы сверить свой' : ' и разбором'}. ${p.vars.length ? 'Решай по номерам заданий, как на ЕГЭ, или вариант целиком.' : 'Решай по номерам заданий.'}</p>
     <button class="btn primary block" data-a="openPack" data-id="${esc(p.id)}">${ic('play', 18)} Открыть задания</button></section>`).join('');
 }
 const packInject = (h, c) => { if (!c) return h; const i = h.indexOf('</header>'); return i < 0 ? c + h : h.slice(0, i + 9) + c + h.slice(i + 9); };
@@ -460,7 +460,7 @@ function vPack(r) {
     return `<button class="trow" data-a="packTask" data-id="${esc(p.id)}" data-t="${t}"><span class="tnum ${done ? 'done' : ''}">${t}</span><span style="min-width:0"><span class="ttl">${esc(packTaskName(p, t) || 'Задание ' + t)}</span><br><span class="tmeta">${s.n} ${plural(s.n, 'задание', 'задания', 'заданий')} · ${s.seen ? `решено ${s.seen}, верно ${s.ok}` : 'ещё не решала'}</span></span><span class="pts num">${s.ok}/${s.n}</span></button>`;
   };
   const groups = p.subj === 'soc'
-    ? [['Часть 1 · ответ - цифры, проверка сразу', p.tasks.filter(t => t <= 16)], ['Часть 2 · развёрнутый ответ: пишешь и сверяешь с образцом ФИПИ', p.tasks.filter(t => t > 16)]]
+    ? [['Часть 1 · ответ - цифры, проверка сразу', p.tasks.filter(t => t <= 16)], ['Часть 2 · развёрнутый ответ: пишешь и сверяешь с образцом', p.tasks.filter(t => t > 16)]]
     : [['Задания по номерам', p.tasks]];
   const tasksH = groups.filter(([, ts]) => ts.length).map(([h, ts]) => `<section class="stack"><div class="kicker">${esc(h)}</div>${ts.map(taskRow).join('')}</section>`).join('');
   const varsH = `<section class="stack">${p.vars.map(n => { const ids = packIds(p.id, it => it.v === n), s = st(ids);
@@ -508,19 +508,36 @@ textHTML = function (it) {
 };
 /* часть 2 (type 'open'): написать ответ → «Сверить с образцом» → баллы себе (0..pts) → разбор. Ответ хранится в ses.openTxt */
 function openHTML(it, fb) {
-  const max = it.pts || 2, my = String(ses.openTxt || '');
+  const max = it.pts || 2, my = openMine(it.id);
   const task = `<p class="qopen">${esc(it.q)}</p>`;
   if (!fb && !ses.reveal) return `${task}<textarea class="ta" id="openTa" placeholder="Напиши ответ, как на бланке. Можно коротко - главное, чтобы были все элементы." style="min-height:180px">${esc(my)}</textarea>
     <button class="btn primary block" data-a="openShow">${ic('check', 18)} Сверить с образцом</button>
-    <p class="muted small" style="margin:0">Сначала напиши сама, потом открой образец ФИПИ и честно поставь себе баллы. Если сомневаешься - проверь в ChatGPT.</p>`;
+    <p class="muted small" style="margin:0">Сначала напиши сама, потом открой образец и честно поставь себе баллы. Текст сохраняется сам. Если сомневаешься - проверь в ChatGPT.</p>`;
   const mine = my.trim() ? `<div class="openmy"><div class="kicker">Твой ответ</div><p>${esc(my)}</p></div>` : '';
-  const model = `<div class="ai openmodel"><b>Образец ответа (ФИПИ)</b>\n${esc(it.a || '')}</div>`;
+  const model = `<div class="ai openmodel"><b>${it.own ? 'Примерный ответ' : 'Образец ответа из сборника'}</b>\n${esc(it.a || '')}</div>${it.own ? '<p class="muted small" style="margin:0">В сборнике готового ответа к этому заданию нет - этот составлен по критериям ЕГЭ. Твой может отличаться и тоже быть верным.</p>' : ''}`;
   const crit = it.crit ? `<details class="fbd"${fb ? '' : ' open'}><summary>Как оценивают: максимум ${max} ${plural(max, 'балл', 'балла', 'баллов')}</summary><p class="qopen small" style="margin-top:6px">${esc(it.crit)}</p></details>` : '';
   const gpt = my.trim() ? gptA('open', 'Проверить мой ответ в ChatGPT', fb ? 'btn violet block' : 'btn block', ` data-id="${esc(it.id)}"`) : '';
   if (fb) return task + mine + model + crit + gpt;
   return `${task}${mine}${model}${crit}${gpt}<div class="stack" style="gap:8px"><div class="kicker">Сколько баллов ставишь себе?</div><div class="scoreb">${Array.from({ length: max + 1 }, (_, k) => `<button class="btn ${k === max ? 'primary' : ''}" data-a="openScore" data-s="${k}">${k} из ${max}</button>`).join('')}</div></div>`;
 }
-document.addEventListener('input', e => { if (e.target && e.target.id === 'openTa' && ses) ses.openTxt = e.target.value; });
+/* 15.12.2026: черновик развёрнутого ответа лежит в state.openT { id задания: текст } и сохраняется, пока она пишет: телефон
+   выгружает приложение, стоит уйти в ChatGPT или мессенджер, и раньше написанное пропадало. Стирается по «Дальше» после оценки;
+   «Пропустить» и «Закончить» текст не трогают - он ждёт в этом же задании. */
+const openMine = id => String((state.openT && state.openT[id]) || '');
+function openKeep(id, text) {
+  const t = state.openT && typeof state.openT === 'object' ? state.openT : (state.openT = {});
+  delete t[id]; if (String(text || '').trim()) t[id] = String(text).slice(0, 12000);
+  const ks = Object.keys(t); for (const k of ks.slice(0, Math.max(0, ks.length - 40))) delete t[k];
+}
+let openTimer = null;
+const openFlush = () => { if (openTimer) { clearTimeout(openTimer); openTimer = null; save(); } };
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'openTa' || !sesLive()) return;
+  openKeep(ses.ids[ses.i], e.target.value); clearTimeout(openTimer); openTimer = setTimeout(openFlush, 500);
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') openFlush(); });
+window.addEventListener('pagehide', openFlush);
+SES_KEEP.push('reveal', 'pack', 'vn'); // открытый образец, сборник и номер варианта - тоже после перезагрузки
 /* тема теории для заданий ЕГЭ по обществознанию из файла */
 const theoryOfItem0 = theoryOfItem;
 theoryOfItem = function (it) {
@@ -538,7 +555,7 @@ Object.assign(A, {
   packVar: b => {
     const p = PACKS[b.dataset.id], n = +b.dataset.n, ids = p ? packIds(p.id, it => it.v === n) : [];
     if (!ids.length) { toast('В этом варианте пока нет заданий'); return; }
-    ses = { sid: uid(), title: `Вариант ${n} · ${p.short}`, pool: ids, n: ids.length, ids: [...ids], i: 0, okN: 0, got: 0, newErr: 0, phase: 'q', sel: [], last: null, pack: p.id };
+    ses = { sid: uid(), title: `Вариант ${n} · ${p.short}`, pool: ids, n: ids.length, ids: [...ids], i: 0, okN: 0, got: 0, newErr: 0, phase: 'q', sel: [], last: null, pack: p.id, vn: n };
     sesGo();
   },
   packTask: b => {
@@ -548,14 +565,17 @@ Object.assign(A, {
   },
   packDel: b => { const p = PACKS[b.dataset.id]; if (!p) return; openSheet(`<h2 class="h2">Убрать «${esc(p.title)}»?</h2><p class="muted small" style="margin:0">Задания из файла пропадут с этого устройства. Твои ответы на них останутся, а файл можно загрузить снова.</p><div class="row"><button class="btn primary" data-a="packDelYes" data-id="${esc(p.id)}">Убрать</button><button class="btn" data-a="closeSheet">Отмена</button></div>`); },
   packDelYes: async b => { const id = b.dataset.id; try { await packIdbDel(id); } catch {} try { localStorage.removeItem(PACK_KEY + id); localStorage.setItem(LS + '.packMsg', JSON.stringify({ t: 'Задания из файла убраны' })); } catch {} closeSheet(); location.reload(); },
-  openShow: () => { const ta = document.getElementById('openTa'); if (ta) ses.openTxt = ta.value; ses.reveal = true; sesSave(); render(); },
+  openShow: () => { const ta = document.getElementById('openTa'); if (ta) openKeep(ses.ids[ses.i], ta.value); ses.reveal = true; sesSave(); render(); window.scrollTo(0, 0); },
   openScore: b => {
     const it = getItem(ses.ids[ses.i]); if (!it) return;
-    const max = it.pts || 2, sc = Math.max(0, Math.min(max, +b.dataset.s || 0)), txt = ses.openTxt || '';
-    ses.reveal = false; answer(sc >= max, `${sc} из ${max} (самооценка)`); ses.openTxt = txt;
+    const max = it.pts || 2, sc = Math.max(0, Math.min(max, +b.dataset.s || 0));
+    ses.reveal = false; answer(sc >= max, `${sc} из ${max} (самооценка)`);
   },
-  next: b => { if (ses) ses.openTxt = ''; return nextA0(b); },
+  next: b => { if (sesLive() && ses.phase === 'fb') openKeep(ses.ids[ses.i], ''); return nextA0(b); },
 });
+const againA0 = A.again, sesRestartPack0 = sesRestart;
+A.again = b => ses && ses.vn && PACKS[ses.pack] ? A.packVar({ dataset: { id: ses.pack, n: ses.vn } }) : againA0(b);
+sesRestart = function (x) { if (x && x.vn && PACKS[x.pack]) { ses = null; state.ses = null; A.packVar({ dataset: { id: x.pack, n: x.vn } }); } else sesRestartPack0(x); };
 /* после загрузки файла приложение перезапускается: показать, что получилось, и открыть его задания (после первого экрана) */
 packsReady.finally(() => setTimeout(() => {
   let m = null; try { m = JSON.parse(localStorage.getItem(LS + '.packMsg') || 'null'); localStorage.removeItem(LS + '.packMsg'); } catch {}
@@ -637,10 +657,10 @@ const GPT_PROMPTS = {
 /* часть 2 из файла (type 'open'): её ответ, образец и критерии ФИПИ - ChatGPT ставит балл и объясняет */
 GPT_PROMPTS.open = a => {
   const it = getItem(a.dataset.id); if (!it) return '';
-  const my = String((ses && ses.ids && ses.ids[ses.i] === it.id && ses.openTxt) || '').trim();
+  const my = openMine(it.id).trim();
   if (words(my) < 2) { toast('Сначала напиши ответ - тогда ChatGPT его проверит'); return ''; }
   const T = textOf(it);
-  return `Ты - эксперт ЕГЭ по ${gptSubj(it)}, проверяешь задания с развёрнутым ответом строго по критериям ФИПИ. Проверь мой ответ на задание ${it.task}.\n\n${T ? `${T.title || 'Текст'}:\n${T.s.join('\n')}${T.src ? `\n${T.src}` : ''}\n\n` : ''}${it.pre ? it.pre + '\n' : ''}Задание:\n${it.q}\n\nМой ответ:\n${my}\n\nЭлементы верного ответа (из сборника ФИПИ; допускаются иные формулировки, не искажающие смысла):\n${it.a || ''}${it.crit ? `\n\nКак оценивают:\n${it.crit}` : ''}\n\nПоставь балл (максимум ${it.pts || 2}) строго по этим критериям: что засчитано, что нет и почему. Если мой ответ верный, но сформулирован иначе, чем в образце, - засчитай. Потом покажи, как дописать мой ответ до максимума, - коротко и моими словами.\n${GPT_STYLE}`;
+  return `Ты - эксперт ЕГЭ по ${gptSubj(it)}, проверяешь задания с развёрнутым ответом строго по критериям ФИПИ. Проверь мой ответ на задание ${it.task}.\n\n${T ? `${T.title || 'Текст'}:\n${T.s.join('\n')}${T.src ? `\n${T.src}` : ''}\n\n` : ''}${it.pre ? it.pre + '\n' : ''}Задание:\n${it.q}\n\nМой ответ:\n${my}\n\n${it.own ? 'Примерный ответ (составлен программой по критериям, в сборнике его нет - сверяй в первую очередь с критериями)' : 'Элементы верного ответа (из сборника; допускаются иные формулировки, не искажающие смысла)'}:\n${it.a || ''}${it.crit ? `\n\nКак оценивают:\n${it.crit}` : ''}\n\nПоставь балл (максимум ${it.pts || 2}) строго по этим критериям: что засчитано, что нет и почему. Если мой ответ верный, но сформулирован иначе, чем в образце, - засчитай. Потом покажи, как дописать мой ответ до максимума, - коротко и моими словами.\n${GPT_STYLE}`;
 };
 function gptManual(p) {
   openSheet(`<h2 class="h2">Скопируй и вставь в ChatGPT</h2><p class="muted small" style="margin:0">Само не скопировалось: подержи палец на тексте → «Выбрать всё» → «Скопировать», потом открой ChatGPT и вставь.</p><textarea class="codebox" readonly>${esc(p)}</textarea><a class="btn primary block" href="${GPT_URL}" target="_blank" rel="noopener">Открыть ChatGPT</a><button class="btn block" data-a="closeSheet">Готово</button>`);

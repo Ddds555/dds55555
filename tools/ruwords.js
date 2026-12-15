@@ -16,7 +16,7 @@ for (const r of (typeof RU_DICT !== 'undefined' ? RU_DICT : [])) {
   const d = { id, t, w, a, full, why, exc: fl.includes('e'), sl: fl.includes('s'), ch: fl.includes('c'), ctx };
   const ex = `${full} - ${why}`;
   let it;
-  if (t <= 12) it = { type: 'input', q: `Вставь букву: ${w}`, a: [a], ex };
+  if (t <= 12) it = { type: 'input', q: `Вставь букву: ${w}`, a: [a, full], ex }; // слово целиком тоже засчитываем
   else if (t === 13) it = { type: 'choice', q: `НЕ с этим словом - слитно или раздельно? ${ctx ? `«${ctx}»` : w}`, o: DICT_O[13], a: a === 'слитно' ? 0 : 1, ex };
   else if (t === 14) { const k = DICT_O[14].indexOf(a); if (k < 0) continue; it = { type: 'choice', q: `Как пишется ${w}?${ctx ? ` «${ctx}»` : ''}`, o: DICT_O[14], a: k, ex }; }
   else it = { type: 'choice', q: `Н или НН: ${w}${ctx ? ` («${ctx}»)` : ''}`, o: DICT_O[15], a: a === 'нн' ? 1 : 0, ex };
@@ -53,7 +53,7 @@ function dictHTML(t, filt = 'all') {
   </section>
   <section class="card"><h2 class="h2">Читать и запоминать</h2>
     <p class="muted small" style="margin:0">Вставленная буква - жирным. Зелёные - уже знаешь, красные - была ошибка.</p>
-    <div class="seg" role="tablist">${fl.map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" data-a="dictFilt" data-t="${t}" data-f="${k}">${l}</button>`).join('')}</div>
+    <div class="seg many" role="tablist">${fl.map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" data-a="dictFilt" data-t="${t}" data-f="${k}">${l}</button>`).join('')}</div>
     ${dictListHTML(t, filt)}</section>`;
 }
 /* экран задания: вкладка «Словарь» (задания 9-15) */
